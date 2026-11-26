@@ -108,7 +108,7 @@ export default function InvoiceTemplate({ data, invoices, copyLabel = "Original 
             <tbody>
               <tr>
                 <td className="text-center p-1">{invoices?.find(i => i?.po_number === data?.po_number)?.invoice_number}</td>
-                <td className="text-center p-1">{getFormattedDate(data?.created_at || new Date())}</td>
+                <td className="text-center p-1">{getFormattedDate(invoices?.find(i => i?.po_number === data?.po_number)?.created_at)}</td>
               </tr>
             </tbody>
           </table>
