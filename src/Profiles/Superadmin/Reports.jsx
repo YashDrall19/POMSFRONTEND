@@ -14,6 +14,7 @@ import { printDocument } from '../../utils/printDocument';
 import * as XLSX from 'xlsx';
 import Quotation from '../../components/Quotation.jsx';
 import InvoiceTemplate from '../../components/InvoiceTemplate.jsx';
+import { roundOrderAmounts } from '../../utils/orderTotals';
 
 export default function Reports() {
 	const dispatch = useDispatch();
@@ -320,7 +321,7 @@ export default function Reports() {
 	const generateInvoice = async() => {
 		const res = await dispatch(postOrUpdateData(
 			urls.addinvoice,
-			{
+			roundOrderAmounts({
 				po_number: piv?.po_number,
 				company_data: piv?.company_data,
 				vendor_data: piv?.vendor_data,
@@ -330,7 +331,7 @@ export default function Reports() {
 				total_price: Number(piv?.total_price || 0),
 				special_discount: Number(piv?.special_discount || 0),
 				grand_total: Number(piv?.grand_total || 0),
-			}
+			})
 		));
 		if (res?.success) {
 			getOrders();

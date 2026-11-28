@@ -6,7 +6,7 @@ import PurchaseOrderTemplate from '../../../components/PurchaseOrderTemplate';
 import Modal from '../../../components/Modal';
 import Loader from '../../../components/Loader';
 import { AuthContext } from '../../../context/AuthContext';
-import { calculateLineItem } from '../../../utils/orderTotals';
+import { calculateLineItem, roundOrderAmounts } from '../../../utils/orderTotals';
 
 export default function Generate() {
   const dispatch = useDispatch();
@@ -215,7 +215,7 @@ export default function Generate() {
     try {
       const res = await dispatch(postOrUpdateData(
         urls.addpo,
-        {
+        roundOrderAmounts({
           ...rest, 
           items: calculatedItems,
           punched_by: {
@@ -226,7 +226,7 @@ export default function Generate() {
           total_price: totalAmount,
           special_discount: Number(specialDiscount || 0),
           grand_total: grandTotal
-        }
+        })
       ));
       if (res?.success) {
         setFields({});

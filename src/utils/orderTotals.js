@@ -4,6 +4,55 @@ const numericValue = (value) => {
   return Number.isFinite(result) ? result : null;
 };
 
+const monetaryField = /(?:price|amount|subtotal|total)$/i;
+
+const roundAmount = (value) => {
+  if (
+    (typeof value !== 'number' && typeof value !== 'string') ||
+    (typeof value === 'string' && value.trim() === '')
+  ) {
+    return value;
+  }
+
+  const amount = Number(value);
+  return Number.isFinite(amount)
+    ? Math.round((amount + Number.EPSILON) * 100) / 100
+    : value;
+};
+
+const roundItemAmounts = (value) => {
+  if (Array.isArray(value)) {
+    return value.map(roundItemAmounts);
+  }
+
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, fieldValue]) => [
+        key,
+        monetaryField.test(key) ? roundAmount(fieldValue) : roundItemAmounts(fieldValue),
+      ])
+    );
+  }
+
+  return value;
+};
+
+export const roundOrderAmounts = (order) => {
+  if (!order || typeof order !== 'object' || Array.isArray(order)) {
+    return order;
+  }
+
+  return Object.fromEntries(
+    Object.entries(order).map(([key, value]) => {
+      if (['total_price', 'special_discount', 'grand_total'].includes(key)) {
+        return [key, roundAmount(value)];
+      }
+
+      return [key, key === 'items' ? roundItemAmounts(value) : value];
+    })
+  );
+};
+
 // A line item's discount is applied after GST. Keep this calculation in one
 // place so the entry screen, saved payload, and printed quotation agree.
 export const calculateLineItem = (item = {}) => {
